@@ -1,6 +1,10 @@
-# Add a site integration
+# Add support for a manga site to Tako
+
+<a name="add-a-site-integration"></a>
 
 [English](Site-Integration-Guide) · [日本語](Site-Integration-Guide.ja) · [简体中文](Site-Integration-Guide.zh-CN) · [繁體中文](Site-Integration-Guide.zh-TW) · [한국어](Site-Integration-Guide.ko)
+
+A site integration tells Tako which pages to recognize, how to list their chapters, and where to fetch each chapter’s images.
 
 To request a site without writing code, [open a feature request](https://github.com/oovz/Tako/issues/new?template=feature_request.md). For development setup, read [Contributing](https://github.com/oovz/Tako/blob/main/CONTRIBUTING.md).
 
@@ -14,11 +18,11 @@ Use the site’s native name for `--name`. For an English-language site, use the
 
 The scaffold creates source files in `src/site-integrations/<id>/` and test data in `tests/fixtures/site-integrations/<id>/`.
 
-Declare the site's supported URLs and access requirements in `definition.json`. Implement series and chapter-list loading in `background-runtime.ts`, and chapter images in `offscreen-runtime.ts`. Use the [definition schema](https://github.com/oovz/Tako/blob/main/src/site-integrations/definition.schema.json), [runtime interfaces](https://github.com/oovz/Tako/blob/main/src/types/site-integrations.ts), and a comparable existing integration as references.
+Declare the site’s supported URLs and access requirements in `definition.json`. Implement series and chapter-list loading in `background-runtime.ts`, and chapter images in `offscreen-runtime.ts`. Use the [definition schema](https://github.com/oovz/Tako/blob/main/src/site-integrations/definition.schema.json), [runtime interfaces](https://github.com/oovz/Tako/blob/main/src/types/site-integrations.ts), and a comparable existing integration as references.
 
 Use `integrationHttpClient` for requests and `fetchImageWithStallDetection` for images. Forward cancellation, rate settings, byte progress, and resource accounting. Schedule each request once.
 
-Preserve the HTTP status on request errors so Tako can retry temporary failures. Set `retryWarningThresholds` in the provider definition to show advisory counts for images or chapters in Options. Provider-owned retry logic uses the task's retry counts and bounds each attempt.
+Keep the HTTP status on request errors so Tako can recognize temporary failures. If the site integration handles retries, respect the task’s retry counts and bound each attempt. Set `retryWarningThresholds` in the definition to show a warning in Options when image or chapter retries exceed the site’s recommended count.
 
 Validate response sizes, image dimensions, page counts, and provider-issued URLs before allocation or privileged use. Transformations must reserve their required resources and release them on success, failure, or cancellation.
 
@@ -26,11 +30,11 @@ Request only the site access you need. Package executable code with the extensio
 
 ## Add tests
 
-Keep HTML, API, and image fixtures beside the scaffold's `contract.json`. Record their sources and remove account details, cookies, and tokens.
+Keep HTML, API, and image fixtures beside the scaffold’s `contract.json`. Record their sources and remove account details, cookies, and tokens.
 
-The generator checks the `contract.json` envelope: `schemaVersion: 1`, the integration's `providerId`, and an object in `data`.
+The generator checks the `contract.json` envelope: `schemaVersion: 1`, the integration’s `providerId`, and an object in `data`.
 
-Cover metadata, chapter order, image transformations, and failure handling with focused tests. Use mocked browser tests for visible behavior and inspect the saved images, not just the archive's existence. Add a live check when site access is available.
+Cover metadata, chapter order, image transformations, and failure handling with focused tests. Use mocked browser tests for visible behavior and inspect the saved images, not just the archive’s existence. Add a live check when site access is available.
 
 ```sh
 pnpm generate:site-integrations
@@ -47,13 +51,13 @@ The scaffold starts with `shipped: false` and `enabledByDefault: false`. Set `sh
 
 Declare typed settings in `customSettings`. Add every referenced label, description, and option label to all five locale catalogs: `en`, `ja`, `zh_CN`, `zh_TW`, and `ko`.
 
-Update [Supported Sites](Supported-Sites) and [Troubleshooting](Troubleshooting), including any access requirements that affect downloads.
+When a new integration ships, add the site to all five README lists, their [Supported Sites](Supported-Sites) guides, a `wiki/Save-From-<Site>.md` page, and `wiki/_Sidebar.md`. Document any access conditions or recovery steps in [Troubleshooting](Troubleshooting).
 
 ## Optional capabilities
 
 ### Browser APIs
 
-Use the integration helpers for network requests and declare page probes and session rules in `definition.json`. For a shared WebExtension API, import `browser` from `wxt/browser`. Check the API’s permissions, execution contexts, and results on the supported Chrome and Firefox versions. Keep a browser-specific call in the code that owns that capability and guard it by build target or API availability.
+Use the integration helpers for network requests and declare page probes and session rules in `definition.json`. For a shared WebExtension API, import `browser` from `wxt/browser`. Check the API’s permissions, execution contexts, and results on the supported Chrome, Edge, and Firefox versions. Keep a browser-specific call in the code that owns that capability and guard it by build target or API availability.
 
 ### One-shot page probes
 
