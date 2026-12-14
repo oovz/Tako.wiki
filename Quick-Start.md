@@ -62,7 +62,7 @@ In Chrome or Edge, open **Options → Storage & Files**. By default, Tako saves 
 
 In desktop Firefox, change the **Save files to** location in [Firefox’s download settings](https://support.mozilla.org/kb/where-find-and-manage-downloaded-files-firefox).
 
-You can change these defaults while a download is running. Tasks already in the queue keep their own folder and requested filenames, including when you retry or restart them. To save a chapter somewhere else, change the default and create a new task.
+You can change these defaults while a download is running. Queued tasks keep their folder and requested filenames on retry or restart. In Chrome and Edge, each new task also remembers whether to show the Save As dialog. To save a chapter somewhere else, change the default and create a new task.
 
 The optional **Use Browser Downloads if the folder is unavailable** setting applies to new tasks. It is off by default and can only fall back before a task starts its first file write.
 
@@ -73,6 +73,6 @@ To queue another batch, open a different series or select more chapters, then cl
 - Use **Retry failed chapters** to try the unfinished parts of a task again. A partially saved chapter starts again from the beginning.
 - Use **Restart task** to download every chapter in that task again.
 - Use **Cancel download** to stop the task’s remaining work. Files already saved stay on disk, and transfers already accepted by your browser continue.
-- Open **Activity & History** in Options to see older tasks and chapter records.
+- Open **Options → Activity & History** to see every retained task. In **Chapter history**, select **Older entries** to go back 20 chapters at a time. Clearing task history leaves these chapter records in place.
 
 For folder access errors, interrupted work, or **Previously processed** results, see [Troubleshooting](Troubleshooting).
